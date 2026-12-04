@@ -1,32 +1,53 @@
-create database recaudacion;
-use recaudacion;
-create table vehiculos (
-	Matricula varchar(7) primary key,
-	MarcaModelo varchar(50),
-    Impuesto INT not null default 50,
-    check(Impuesto >=10)
+CREATE DATABASE IF NOT EXISTS recaudacion;
+
+USE recaudacion;
+
+CREATE TABLE IF NOT EXISTS Vehiculo (
+    matricula VARCHAR(7) PRIMARY KEY,
+    marcaModelo VARCHAR(50),
+    impuesto INT NOT NULL DEFAULT 50,
+    CHECK (impuesto >= 10)
 );
-create table Guardias (
-	CodigoG varchar(50) primary key,
-	CodigoGJefe varchar(50),
-    Nombre varchar(50) not null,
-    Comisaria varchar(50),
-		check(Comisaria in('Getxo','Bilbao')),
-    foreign key (CodigoJefe)
-		references guardias(codigoG)
+
+CREATE TABLE IF NOT EXISTS Guardia (
+    codigoG VARCHAR(5) PRIMARY KEY,
+    codigojefe VARCHAR(5),
+    nombre VARCHAR(50),
+    FOREIGN KEY (codigojefe) REFERENCES Guardia(codigoG)
 );
-CREATE TABLE Multas (
-    NMulta INT AUTO_INCREMENT PRIMARY KEY,
-    CodigoG VARCHAR(50) NOT NULL,
-    FOREIGN KEY (CodigoG)
-        REFERENCES Guardias(CodigoG),
-    Matricula VARCHAR(7) NOT NULL,
-    FOREIGN KEY (Matricula)
-        REFERENCES Vehiculos(Matricula),
-    Fecha DATE NOT NULL DEFAULT (DATE),
-    Lugar VARCHAR(50) NOT NULL,
-    Descripcion VARCHAR(100) NOT NULL,
-    Importe DECIMAL(6,2) NOT NULL,
-    Pagada ENUM('SI','NO') NOT NULL,
-    CHECK (Importe BETWEEN 15.00 AND 600.00)
+
+CREATE TABLE IF NOT EXISTS Multas (
+    Nmulta INT AUTO_INCREMENT PRIMARY KEY,
+    codigoG VARCHAR(5),
+    matricula VARCHAR(7),
+    fecha DATE,
+    lugar VARCHAR(100),
+    descripcion VARCHAR(100),
+    importe DECIMAL(6,2),
+    CHECK (importe BETWEEN 15.00 AND 600.00),
+    pagada ENUM('si', 'no') NOT NULL,
+    FOREIGN KEY (codigoG) REFERENCES Guardia(codigoG),
+    FOREIGN KEY (matricula) REFERENCES Vehiculo(matricula)
 );
+
+ALTER TABLE Vehiculo
+MODIFY impuesto INT NOT NULL DEFAULT 50;
+
+ALTER TABLE Guardia
+ADD comisaria ENUM('Bilbo', 'Getxo');
+
+ALTER TABLE Multas
+DROP FOREIGN KEY multas_ibfk_2;
+
+ALTER TABLE Vehiculo
+MODIFY matricula INT UNSIGNED NOT NULL;
+
+ALTER TABLE Multas
+MODIFY matricula INT UNSIGNED;
+
+ALTER TABLE Multas
+ADD CONSTRAINT multa_ibfk_3
+FOREIGN KEY (matricula) REFERENCES Vehiculo(matricula);
+
+ALTER TABLE Multas
+MODIFY descripcion VARCHAR(100) NOT NULL;

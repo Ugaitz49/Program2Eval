@@ -32,7 +32,9 @@ CREATE TABLE IF NOT EXISTS Partidos (
     id_equipo_fuera INT NOT NULL,
     Fecha DATE NOT NULL,
     goles_casa INT NOT NULL DEFAULT 0,
+		CHECK(goles_casa > 0),
     goles_fuera INT NOT NULL DEFAULT 0,
+		CHECK(goles_fuera > 0),
     observaciones VARCHAR(50) NOT NULL,
 
     PRIMARY KEY (id_equipo_casa, id_equipo_fuera, Fecha),
@@ -60,4 +62,6 @@ CREATE TABLE IF NOT EXISTS Goles (
 
     FOREIGN KEY (id_jugador)
     REFERENCES Jugadores(id_Jugador)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
 );
